@@ -16,7 +16,19 @@
       location
     ),
     f = Object.getOwnPropertyDescriptor(Document.prototype, "referrer"),
-    W = Object.getOwnPropertyDescriptor(Window.prototype, "innerWidth");
+    W = Object.getOwnPropertyDescriptor(Window.prototype, "innerWidth"),
+    N = Object.getOwnPropertyDescriptor(
+      Location.prototype,
+      "hostname"
+    ).get.bind(location, location),
+    P = Object.getOwnPropertyDescriptor(
+      Location.prototype,
+      "protocol"
+    ).get.bind(location, location),
+    k = Object.getOwnPropertyDescriptor(Document.prototype, "cookie"),
+    A = Function.prototype.apply.call.bind(Function.prototype.apply),
+    L = [].slice.call.bind([].slice),
+    I = [].shift.call.bind([].shift);
   if (f) f.get = f.get.bind(document, document);
   function o(e) {
     console.warn("[Plausible] Ignoring event because " + e);
@@ -27,13 +39,15 @@
       n,
       t = p(
         ((t = "plausible_user"),
-        (t = document.cookie.match(
-          new RegExp(
-            "(?:^|; )" +
-              t.replace(/([\.$?*|{}\(\)\[\]\\\/\+^])/g, "\\$1") +
-              "=([^;]*)"
-          )
-        ))
+        (t = k
+          .get(document)
+          .match(
+            new RegExp(
+              "(?:^|; )" +
+                t.replace(/([\.$?*|{}\(\)\[\]\\\/\+^])/g, "\\$1") +
+                "=([^;]*)"
+            )
+          ))
           ? d(t[1])
           : null)
       );
@@ -53,15 +67,14 @@
         })),
         (n = new Date()).setTime(n.getTime() + 94608e6),
         (n = "; expires=" + n.toUTCString()),
-        (document.cookie =
-          e + "=" + (i || "") + n + "; samesite=strict; path=/"),
+        k.set(document, e + "=" + (i || "") + n + "; samesite=strict; path=/"),
         t);
   }
   function i(e, i) {
     var n, t;
     return /^localhost$|^127(?:\.[0-9]+){0,2}\.[0-9]+$|^(?:0*\:)*?:?0*1$/.test(
-      window.location.hostname
-    ) || "file:" === window.location.protocol
+      N()
+    ) || "file:" === P()
       ? o("website is running locally")
       : "prerender" === window.document.visibilityState
       ? o("document is prerendering")
@@ -74,14 +87,14 @@
         H(t, "Content-Type", "text/plain"),
         s(t, r(n)),
         void R.set(t, function () {
-          S.get(t) == XMLHttpRequest.DONE && i && i.callback && i.callback();
+          S.get(t) == x.DONE && i && i.callback && i.callback();
         }));
   }
   function n(e) {
     i("pageview", e);
   }
   try {
-    var c = { domain: window.location.hostname },
+    var c = { domain: N() },
       t = {
         page: n,
         trigger: i,
@@ -101,12 +114,12 @@
       },
       l = window.plausible.q || [];
     window.plausible = function () {
-      var e = [].slice.call(arguments),
-        i = e.shift();
-      t[i].apply(this, e);
+      var e = L(arguments),
+        i = I(e);
+      A(t[i], this, e);
     };
-    for (var s = 0; s < l.length; s++) window.plausible.apply(this, l[s]);
+    for (var s = 0; s < l.length; s++) A(window.plausible, this, l[s]);
   } catch (e) {
-    new Image().src = r + "/api/error?message=" + encodeURIComponent(e.message);
+    new Image().src = r + "/api/error?message=" + u(e.message);
   }
 })();
