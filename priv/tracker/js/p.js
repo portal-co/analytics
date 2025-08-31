@@ -57,7 +57,7 @@
           initial_source: t.initial_source && d(t.initial_source),
         }
       : ((t = {
-          initial_referrer: window.document.referrer || null,
+          initial_referrer:  f ? f.get() : null,
           initial_source: getSourceFromQueryParam(),
         }),
         (e = "plausible_user"),
@@ -104,7 +104,7 @@
           i.pushState &&
             ((e = i.pushState),
             (i.pushState = function () {
-              e.apply(this, arguments), n();
+              A(e, this, arguments), n();
             })),
             window.addEventListener("popstate", n);
         },
